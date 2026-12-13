@@ -9,7 +9,6 @@ import me.drex.worldmanager.save.Location;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldLocation;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
@@ -34,7 +33,7 @@ import static net.minecraft.commands.Commands.literal;
 public class TeleportCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("tp")
-            .requires(Permissions.require("worldmanager.command.worldmanager.teleport", 2))
+            .requires(CommandPermissions.require("worldmanager.command.worldmanager.teleport", 2))
             .then(
                 argument("id", IdentifierArgument.id())
                     .suggests(WORLD_SUGGESTIONS)

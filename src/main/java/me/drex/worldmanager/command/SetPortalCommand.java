@@ -7,9 +7,13 @@ import com.mojang.brigadier.suggestion.SuggestionProvider;
 import me.drex.worldmanager.save.PortalBehaviour;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+//? if >= 26.4 {
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+//? } else {
+//import net.minecraft.commands.SharedSuggestionProvider;
+//? }
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,13 +24,18 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public class SetPortalCommand {
-    public static final SuggestionProvider<CommandSourceStack> PORTAL_SUGGESTIONS = (context, builder) ->
+    //? if >= 26.4 {
+    public static final SuggestionProvider<CommandSourceStack> PORTAL_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) ->
+        SuggestionContext.suggestResource(PortalBehaviour.getPortals(), builder));
+    //? } else {
+    /*public static final SuggestionProvider<CommandSourceStack> PORTAL_SUGGESTIONS = (context, builder) ->
         SharedSuggestionProvider.suggestResource(PortalBehaviour.getPortals(), builder);
+    *///? }
     public static final SimpleCommandExceptionType UNKNOWN_PORTAL = new SimpleCommandExceptionType(Component.literal("Unknown portal id!"));
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("setportal")
-            .requires(Permissions.require("worldmanager.command.worldmanager.setportal", 2))
+            .requires(CommandPermissions.require("worldmanager.command.worldmanager.setportal", 2))
             .then(
                 argument("portal", IdentifierArgument.id())
                     .suggests(PORTAL_SUGGESTIONS)

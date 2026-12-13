@@ -8,7 +8,6 @@ import com.mojang.serialization.JsonOps;
 import me.drex.worldmanager.WorldManager;
 import me.drex.worldmanager.gui.ExportWorlds;
 import me.drex.worldmanager.mixin.MinecraftServerAccessor;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
@@ -50,7 +49,7 @@ public class ExportCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("export")
-            .requires(Permissions.require("worldmanager.command.worldmanager.export", 4))
+            .requires(CommandPermissions.require("worldmanager.command.worldmanager.export", 4))
             .executes(context -> {
                 new ExportWorlds(context.getSource().getPlayerOrException()).open();
                 return 1;

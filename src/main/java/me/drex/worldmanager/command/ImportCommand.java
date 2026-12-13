@@ -1,6 +1,10 @@
 package me.drex.worldmanager.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+//? if >= 26.4 {
+import net.minecraft.commands.arguments.StringArgument;
+//? } else {
+/*import com.mojang.brigadier.arguments.StringArgumentType;
+*///? }
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
@@ -14,10 +18,14 @@ import me.drex.worldmanager.mixin.MinecraftServerAccessor;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldData;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+//? if >= 26.4 {
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+//? } else {
+//import net.minecraft.commands.SharedSuggestionProvider;
+//? }
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
 import net.minecraft.network.chat.Component;
@@ -53,10 +61,18 @@ public class ImportCommand {
         new RarArchiveExtractor(),
         new TarGzArchiveExtractor()
     );
-    public static final SuggestionProvider<CommandSourceStack> PATHS = (context, builder) ->
+    //? if >= 26.4 {
+    public static final SuggestionProvider<CommandSourceStack> PATHS = SuggestionProviders.serverOnly((server, context, builder) ->
+    //? } else {
+    /*public static final SuggestionProvider<CommandSourceStack> PATHS = (context, builder) ->
+    *///? }
     {
         try {
-            return SharedSuggestionProvider.suggest(
+            //? if >= 26.4 {
+            return SuggestionContext.suggest(
+            //? } else {
+            //return SharedSuggestionProvider.suggest(
+            //? }
                 Files.list(FabricLoader.getInstance().getGameDir()).filter(path -> {
                     if (Files.isDirectory(path)) {
                         return true;
@@ -68,7 +84,12 @@ public class ImportCommand {
         } catch (IOException e) {
             return Suggestions.empty();
         }
-    };
+    }
+    //? if >= 26.4 {
+    );
+    //? } else {
+    /*;
+    *///? }
 
     public static final DynamicCommandExceptionType MISSING_LEVEL_DAT = new DynamicCommandExceptionType((file) -> Component.literal("Failed to find/read level.dat in '" + file + "'"));
     public static final DynamicCommandExceptionType RAR5 = new DynamicCommandExceptionType((file) -> Component.literal("Failed to extract rar file '" + file + "'. RAR v5 is not supported, please extract manually!"));
@@ -77,11 +98,17 @@ public class ImportCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("import")
-            .requires(Permissions.require("worldmanager.command.worldmanager.import", 4))
+            .requires(CommandPermissions.require("worldmanager.command.worldmanager.import", 4))
             .then(
-                argument("path", StringArgumentType.string())
+                //? if >= 26.4 {
+                argument("path", StringArgument.string())
+                    .suggests(PATHS)
+                    .executes(context -> openGui(context.getSource(), StringArgument.getString(context, "path")))
+                //? } else {
+                /*argument("path", StringArgumentType.string())
                     .suggests(PATHS)
                     .executes(context -> openGui(context.getSource(), StringArgumentType.getString(context, "path")))
+                *///? }
             );
     }
 

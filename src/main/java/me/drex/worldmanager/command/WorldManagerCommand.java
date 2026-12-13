@@ -4,10 +4,14 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+//? if >= 26.4 {
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
+//? } else {
+//import net.minecraft.commands.SharedSuggestionProvider;
+//? }
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 
@@ -15,7 +19,21 @@ import static net.minecraft.commands.Commands.literal;
 
 public class WorldManagerCommand {
 
-    public static final SuggestionProvider<CommandSourceStack> WORLD_SUGGESTIONS = (context, builder) ->
+    //? if >= 26.4 {
+    // 26.4 only serializes custom suggestions wrapped as CustomSuggestion into the command tree
+    public static final SuggestionProvider<CommandSourceStack> WORLD_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) ->
+        SuggestionContext.suggestResource(
+            server.levelKeys().stream().map(resourceKey -> resourceKey.identifier()), builder
+        )
+    );
+
+    public static final SuggestionProvider<CommandSourceStack> CUSTOM_WORLD_SUGGESTIONS = SuggestionProviders.serverOnly((server, context, builder) ->
+        SuggestionContext.suggestResource(
+            WorldManagerSavedData.getSavedData(server).getWorlds().keySet(), builder
+        )
+    );
+    //? } else {
+    /*public static final SuggestionProvider<CommandSourceStack> WORLD_SUGGESTIONS = (context, builder) ->
         SharedSuggestionProvider.suggestResource(
             context.getSource().getServer().levelKeys().stream().map(resourceKey -> resourceKey.identifier()), builder
         );
@@ -24,6 +42,7 @@ public class WorldManagerCommand {
         SharedSuggestionProvider.suggestResource(
             WorldManagerSavedData.getSavedData(context.getSource().getServer()).getWorlds().keySet(), builder
         );
+    *///? }
 
     public static final SimpleCommandExceptionType UNKNOWN_WORLD = new SimpleCommandExceptionType(Component.literal("Unknown world id!"));
     public static final SimpleCommandExceptionType ALREADY_EXISTS = new SimpleCommandExceptionType(Component.literal("A world with that id already exists!"));
@@ -32,7 +51,7 @@ public class WorldManagerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
         var root = dispatcher.register(
             literal("worldmanager")
-                .requires(Permissions.require("worldmanager.command.worldmanager.root", 2))
+                .requires(CommandPermissions.require("worldmanager.command.worldmanager.root", 2))
                 .then(DeleteCommand.build())
                 .then(SpawnCommand.build())
                 .then(SetIconCommand.build(commandBuildContext))
@@ -48,7 +67,7 @@ public class WorldManagerCommand {
 
         dispatcher.register(
             literal("wm")
-                .requires(Permissions.require("worldmanager.command.worldmanager.root", 2))
+                .requires(CommandPermissions.require("worldmanager.command.worldmanager.root", 2))
                 .redirect(root)
         );
     }

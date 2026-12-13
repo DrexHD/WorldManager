@@ -14,6 +14,12 @@ import net.minecraft.world.level.levelgen.DebugLevelSource;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorPreset;
+//? if >= 26.4 {
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.material.rule.BlockRule;
+import net.minecraft.world.level.levelgen.material.rule.MaterialRule;
+import net.minecraft.world.level.levelgen.material.rule.SequenceRule;
+//? }
 import xyz.nucleoid.fantasy.util.VoidChunkGenerator;
 
 import java.util.LinkedList;
@@ -34,7 +40,12 @@ public class ChunkGenerators {
                 ChunkGenerator generator = level.getChunkSource().getGenerator();
                 ItemLike icon = Items.STONE;
                 if (generator instanceof NoiseBasedChunkGenerator noiseBasedChunkGenerator) {
-                    icon = noiseBasedChunkGenerator.generatorSettings().value().defaultBlock().getBlock();
+                    //? if >= 26.4 {
+                    BlockState defaultBlock = fallbackBlock(noiseBasedChunkGenerator.generatorSettings().value().materialRule().value());
+                    if (defaultBlock != null) icon = defaultBlock.getBlock();
+                    //? } else {
+                    //icon = noiseBasedChunkGenerator.generatorSettings().value().defaultBlock().getBlock();
+                    //? }
                 }
                 var title = Component.translatable("generator.minecraft.normal").append(": ").append(Component.literal(level.dimension().identifier().toString()));
                 PRESETS.add(new Preset(title, icon, generator));
@@ -54,4 +65,15 @@ public class ChunkGenerators {
 
     public record Preset(Component title, ItemLike icon, ChunkGenerator generator) {
     }
+    //? if >= 26.4 {
+    // 26.4 removed NoiseGeneratorSettings#defaultBlock, the default block is now the unconditional fallback at the end of the material rule
+    private static BlockState fallbackBlock(MaterialRule rule) {
+        if (rule instanceof BlockRule blockRule) return blockRule.resultState();
+        if (rule instanceof SequenceRule sequenceRule && !sequenceRule.sequence().isEmpty()) {
+            return fallbackBlock(sequenceRule.sequence().getLast());
+        }
+        return null;
+    }
+    //? }
+
 }

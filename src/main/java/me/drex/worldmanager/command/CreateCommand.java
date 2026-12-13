@@ -6,7 +6,6 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import me.drex.worldmanager.gui.CreateWorld;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -32,7 +31,7 @@ import static net.minecraft.commands.Commands.literal;
 public class CreateCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("create")
-            .requires(Permissions.require("worldmanager.command.worldmanager.create", 2))
+            .requires(CommandPermissions.require("worldmanager.command.worldmanager.create", 2))
             .then(
                 argument("id", IdentifierArgument.id())
                     .executes(context -> {

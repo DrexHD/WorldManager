@@ -5,7 +5,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.worldmanager.save.Location;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,7 +19,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SetSpawnCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("setspawn")
-            .requires(Permissions.require("worldmanager.command.worldmanager.setspawn", 2))
+            .requires(CommandPermissions.require("worldmanager.command.worldmanager.setspawn", 2))
             .executes(context -> setSpawn(context.getSource()));
     }
 
