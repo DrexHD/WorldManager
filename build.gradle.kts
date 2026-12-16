@@ -2,7 +2,7 @@ import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.ChangelogPluginExtension
 
 plugins {
-    id("net.fabricmc.fabric-loom") version "1.18-SNAPSHOT"
+    id("net.fabricmc.fabric-loom") version "1.19-SNAPSHOT"
     id("maven-publish")
     id("me.modmuss50.mod-publish-plugin") version "2.2.1"
     id("org.jetbrains.changelog")
@@ -32,6 +32,19 @@ loom {
     }
 }
 
+// Minecraft only declares commons-compress as a client library, so Loom leaves it off the dev server classpath
+val serverRunExtras: Configuration by configurations.creating {
+    isTransitive = false
+}
+
+dependencies {
+    serverRunExtras("org.apache.commons:commons-compress:${findProperty("apache_common_compress_version")}")
+}
+
+tasks.named<JavaExec>("runServer") {
+    classpath(serverRunExtras)
+}
+
 fun DependencyHandlerScope.includeDep(dep: String) {
     include(implementation(dep)!!)
 }
@@ -44,8 +57,6 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${findProperty("fabric_version")}")
 
     includeDep("xyz.nucleoid:fantasy:${findProperty("fantasy_version")}")
-
-    includeDep("me.lucko:fabric-permissions-api:${findProperty("permission_api_version")}")
 
     includeDep("eu.pb4:sgui:${findProperty("sgui_version")}")
 

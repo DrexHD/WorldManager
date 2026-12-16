@@ -1,11 +1,13 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.worldmanager.save.Location;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -20,7 +22,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SetSpawnCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("setspawn")
-            .requires(Permissions.require("worldmanager.command.worldmanager.setspawn", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/setspawn"), PermissionLevel.GAMEMASTERS))
             .executes(context -> setSpawn(context.getSource()));
     }
 

@@ -1,5 +1,7 @@
 package me.drex.worldmanager.command;
 
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -8,7 +10,6 @@ import com.mojang.serialization.JsonOps;
 import me.drex.worldmanager.WorldManager;
 import me.drex.worldmanager.gui.ExportWorlds;
 import me.drex.worldmanager.mixin.MinecraftServerAccessor;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.SharedConstants;
@@ -50,7 +51,7 @@ public class ExportCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("export")
-            .requires(Permissions.require("worldmanager.command.worldmanager.export", 4))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/export"), PermissionLevel.OWNERS))
             .executes(context -> {
                 new ExportWorlds(context.getSource().getPlayerOrException()).open();
                 return 1;

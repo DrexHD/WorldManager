@@ -1,9 +1,11 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.IdentifierArgument;
 import net.minecraft.network.chat.Component;
@@ -17,7 +19,7 @@ import static net.minecraft.commands.Commands.literal;
 public class DeleteCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("delete")
-            .requires(Permissions.require("worldmanager.command.worldmanager.delete", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/delete"), PermissionLevel.GAMEMASTERS))
             .then(
                 argument("id", IdentifierArgument.id())
                     .suggests(CUSTOM_WORLD_SUGGESTIONS)

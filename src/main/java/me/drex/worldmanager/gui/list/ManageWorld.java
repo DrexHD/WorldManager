@@ -1,5 +1,7 @@
 package me.drex.worldmanager.gui.list;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import eu.pb4.sgui.api.gui.SimpleGui;
 import me.drex.worldmanager.command.SpawnCommand;
@@ -8,7 +10,6 @@ import me.drex.worldmanager.gui.util.ConfirmTypeGui;
 import me.drex.worldmanager.gui.util.GuiElements;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -37,7 +38,7 @@ public class ManageWorld extends SimpleGui {
                 .setName(Component.literal("Teleport Back").withStyle(ChatFormatting.AQUA))
                 .addLoreLine(Component.literal("Teleport to your last location in the world.").withStyle(ChatFormatting.GRAY))
                 .setCallback(() -> {
-                    if (Permissions.check(player, "worldmanager.command.worldmanager.teleport", 2)) {
+                    if (player.checkPermission(WorldManager.id("command/worldmanager/teleport"), PermissionLevel.GAMEMASTERS)) {
                         if (TeleportCommand.teleport(player, config, id)) {
                             close();
                         }
@@ -49,7 +50,7 @@ public class ManageWorld extends SimpleGui {
                 .setName(Component.literal("Teleport To Spawn").withStyle(ChatFormatting.GREEN))
                 .addLoreLine(Component.literal("Teleport to the world spawn.").withStyle(ChatFormatting.GRAY))
                 .setCallback(() -> {
-                    if (Permissions.check(player, "worldmanager.command.worldmanager.spawn", 2)) {
+                    if (player.checkPermission(WorldManager.id("command/worldmanager/spawn"), PermissionLevel.GAMEMASTERS)) {
                         if (SpawnCommand.spawn(player, config, id)) {
                             close();
                         }
@@ -61,7 +62,7 @@ public class ManageWorld extends SimpleGui {
                 .setName(Component.literal("Change World Icon").withStyle(ChatFormatting.YELLOW))
                 .addLoreLine(Component.literal("Set the world icon to the item in your hand.").withStyle(ChatFormatting.GRAY))
                 .setCallback(() -> {
-                    if (Permissions.check(player, "worldmanager.command.worldmanager.seticon", 2)) {
+                    if (player.checkPermission(WorldManager.id("command/worldmanager/seticon"), PermissionLevel.GAMEMASTERS)) {
                         ItemStack item = player.getMainHandItem();
                         if (!item.isEmpty()) {
                             config.data.icon = item;
@@ -77,7 +78,7 @@ public class ManageWorld extends SimpleGui {
                 .setName(Component.literal("Delete World").withStyle(ChatFormatting.RED, ChatFormatting.BOLD))
                 .addLoreLine(Component.literal("Deletes the world, kicking all players that are currently in it.").withStyle(ChatFormatting.GRAY))
                 .setCallback(() -> {
-                    if (Permissions.check(player, "worldmanager.command.worldmanager.delete", 2)) {
+                    if (player.checkPermission(WorldManager.id("command/worldmanager/delete"), PermissionLevel.GAMEMASTERS)) {
                         new ConfirmTypeGui(player, id.toString(), () -> {
                             WorldManagerSavedData savedData = WorldManagerSavedData.getSavedData(player.level().getServer());
                             if (savedData.removeWorld(id)) {

@@ -1,12 +1,13 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import me.drex.worldmanager.gui.CreateWorld;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.CompoundTagArgument;
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.PermissionLevel;
 import net.minecraft.world.level.Level;
 import xyz.nucleoid.fantasy.Fantasy;
 import xyz.nucleoid.fantasy.RuntimeLevelHandle;
@@ -32,7 +34,7 @@ import static net.minecraft.commands.Commands.literal;
 public class CreateCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("create")
-            .requires(Permissions.require("worldmanager.command.worldmanager.create", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/create"), PermissionLevel.GAMEMASTERS))
             .then(
                 argument("id", IdentifierArgument.id())
                     .executes(context -> {

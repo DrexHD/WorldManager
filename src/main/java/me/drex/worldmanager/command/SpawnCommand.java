@@ -1,12 +1,14 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.worldmanager.save.Location;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldLocation;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
@@ -31,7 +33,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SpawnCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("spawn")
-            .requires(Permissions.require("worldmanager.command.worldmanager.spawn", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/spawn"), PermissionLevel.GAMEMASTERS))
             .then(
                 argument("id", IdentifierArgument.id())
                     .suggests(WORLD_SUGGESTIONS)
