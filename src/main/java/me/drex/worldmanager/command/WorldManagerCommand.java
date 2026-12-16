@@ -1,5 +1,8 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
@@ -51,7 +54,7 @@ public class WorldManagerCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext commandBuildContext) {
         var root = dispatcher.register(
             literal("worldmanager")
-                .requires(CommandPermissions.require("worldmanager.command.worldmanager.root", 2))
+                .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/root"), PermissionLevel.GAMEMASTERS))
                 .then(DeleteCommand.build())
                 .then(SpawnCommand.build())
                 .then(SetIconCommand.build(commandBuildContext))
@@ -67,7 +70,7 @@ public class WorldManagerCommand {
 
         dispatcher.register(
             literal("wm")
-                .requires(CommandPermissions.require("worldmanager.command.worldmanager.root", 2))
+                .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/root"), PermissionLevel.GAMEMASTERS))
                 .redirect(root)
         );
     }

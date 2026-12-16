@@ -1,5 +1,7 @@
 package me.drex.worldmanager.command;
 
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import eu.pb4.playerdata.api.PlayerDataApi;
@@ -33,7 +35,7 @@ import static net.minecraft.commands.Commands.literal;
 public class TeleportCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("tp")
-            .requires(CommandPermissions.require("worldmanager.command.worldmanager.teleport", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/teleport"), PermissionLevel.GAMEMASTERS))
             .then(
                 argument("id", IdentifierArgument.id())
                     .suggests(WORLD_SUGGESTIONS)

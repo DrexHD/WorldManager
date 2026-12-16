@@ -1,5 +1,7 @@
 package me.drex.worldmanager.command;
 
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 //? if >= 26.4 {
 import net.minecraft.commands.arguments.StringArgument;
 //? } else {
@@ -98,7 +100,7 @@ public class ImportCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("import")
-            .requires(CommandPermissions.require("worldmanager.command.worldmanager.import", 4))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/import"), PermissionLevel.OWNERS))
             .then(
                 //? if >= 26.4 {
                 argument("path", StringArgument.string())

@@ -1,5 +1,8 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -35,7 +38,7 @@ public class SetPortalCommand {
 
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("setportal")
-            .requires(CommandPermissions.require("worldmanager.command.worldmanager.setportal", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/setportal"), PermissionLevel.GAMEMASTERS))
             .then(
                 argument("portal", IdentifierArgument.id())
                     .suggests(PORTAL_SUGGESTIONS)

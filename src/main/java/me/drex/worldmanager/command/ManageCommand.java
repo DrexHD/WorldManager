@@ -1,5 +1,8 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.worldmanager.gui.list.ManageWorld;
@@ -17,7 +20,7 @@ import static net.minecraft.commands.Commands.literal;
 public class ManageCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build() {
         return literal("manage")
-            .requires(CommandPermissions.require("worldmanager.command.worldmanager.manage", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/manage"), PermissionLevel.GAMEMASTERS))
             .executes(context -> manage(context.getSource().getPlayerOrException(), context.getSource().getLevel().dimension().identifier()))
             .then(
                 argument("id", IdentifierArgument.id())

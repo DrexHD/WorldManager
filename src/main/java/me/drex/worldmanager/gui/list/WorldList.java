@@ -1,11 +1,12 @@
 package me.drex.worldmanager.gui.list;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
 import eu.pb4.sgui.api.elements.GuiElementBuilder;
 import me.drex.worldmanager.command.TeleportCommand;
 import me.drex.worldmanager.gui.util.PagedGui;
 import me.drex.worldmanager.save.WorldConfig;
 import me.drex.worldmanager.save.WorldManagerSavedData;
-import me.lucko.fabric.api.permissions.v0.Permissions;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -36,13 +37,13 @@ public class WorldList extends PagedGui<Map.Entry<Identifier, WorldConfig>> {
             .addLoreLine(Component.literal("Right Click to manage world!").withStyle(ChatFormatting.GRAY))
             .setCallback(clickType -> {
                 if (clickType.isLeft) {
-                    if (Permissions.check(player, "worldmanager.command.worldmanager.teleport", 2)) {
+                    if (player.checkPermission(WorldManager.id("command/worldmanager/teleport"), PermissionLevel.GAMEMASTERS)) {
                         if (TeleportCommand.teleport(player, entry.getValue(), id)) {
                             close();
                         }
                     }
                 } else if (clickType.isRight) {
-                    if (Permissions.check(player, "worldmanager.gui.manage", 2)) {
+                    if (player.checkPermission(WorldManager.id("gui/manage"), PermissionLevel.GAMEMASTERS)) {
                         new ManageWorld(player, id, config, this).open();
                     }
                 }

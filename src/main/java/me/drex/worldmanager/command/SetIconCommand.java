@@ -1,5 +1,8 @@
 package me.drex.worldmanager.command;
 
+import me.drex.worldmanager.WorldManager;
+import net.minecraft.server.permissions.PermissionLevel;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import me.drex.worldmanager.save.WorldConfig;
@@ -22,7 +25,7 @@ import static net.minecraft.commands.Commands.literal;
 public class SetIconCommand {
     public static LiteralArgumentBuilder<CommandSourceStack> build(CommandBuildContext commandBuildContext) {
         return literal("seticon")
-            .requires(CommandPermissions.require("worldmanager.command.worldmanager.seticon", 2))
+            .requires(PermissionPredicates.require(WorldManager.id("command/worldmanager/seticon"), PermissionLevel.GAMEMASTERS))
             .then(
                 argument("id", IdentifierArgument.id())
                     .suggests(WORLD_SUGGESTIONS)

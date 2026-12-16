@@ -58,8 +58,6 @@ dependencies {
 
     includeDep("xyz.nucleoid:fantasy:${findProperty("fantasy_version")}")
 
-    includeDep("me.lucko:fabric-permissions-api:${findProperty("permission_api_version")}")
-
     includeDep("eu.pb4:sgui:${findProperty("sgui_version")}")
 
     includeDep("eu.pb4:placeholder-api:${findProperty("placeholder_api_version")}")
